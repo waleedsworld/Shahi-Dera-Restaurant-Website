@@ -25,20 +25,13 @@ const logo = "/logo.png";
 const backgroundImage = "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1200&h=800&fit=crop&q=80";
 const biryaniImage = "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=600&h=400&fit=crop&q=80";
 import { ImageWithFallback } from "./components/figma/ImageWithFallback";
-
 // Shared restaurant details — single source of truth so every "Call" / "Directions"
-// button actually goes somewhere useful.
-const PHONE_DISPLAY = "+61 412 655 561";
-const PHONE_TEL = "tel:+61412655561";
-const ADDRESS = "969-971 Canterbury Road, Lakemba NSW 2195";
-const MAPS_URL =
-  "https://www.google.com/maps/dir/?api=1&destination=" +
-  encodeURIComponent(ADDRESS + ", Australia");
-
-const openMaps = () => window.open(MAPS_URL, "_blank", "noopener,noreferrer");
-const callRestaurant = () => {
-  window.location.href = PHONE_TEL;
-};
+// button actually goes somewhere useful. See src/lib/restaurant.ts.
+import {
+  PHONE_DISPLAY,
+  openMaps,
+  callRestaurant,
+} from "./src/lib/restaurant";
 
 type Page = "home" | "about" | "menu" | "contact";
 
