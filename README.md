@@ -2,7 +2,28 @@
 
 > A warm, single-page restaurant website for **Shahi Dera**, bringing the *Taste of Pakistan* to the heart of Lakemba, Sydney. Biryani, karahi, nihari, seafood, and Pakistani-Chinese street food — all plated up in a fast, mobile-friendly React site.
 
+<p align="center">
+  <img src="https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white" alt="React 18" />
+  <img src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white" alt="TypeScript 5" />
+  <img src="https://img.shields.io/badge/Vite-4-646CFF?logo=vite&logoColor=white" alt="Vite 4" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-3-38BDF8?logo=tailwindcss&logoColor=white" alt="Tailwind CSS 3" />
+  <img src="https://img.shields.io/badge/shadcn%2Fui-Radix-000000" alt="shadcn/ui + Radix" />
+  <img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT" />
+  <img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg" alt="PRs welcome" />
+</p>
+
 Built with React + Vite + Tailwind and a sprinkle of [shadcn/ui](https://ui.shadcn.com/) components. No database, no backend — just a crisp, deploy-anywhere front end that loads in a bite. 😋
+
+---
+
+## 🎬 Demo
+
+<p align="center">
+  <img src="assets/demo.gif" alt="Shahi Dera website walkthrough" width="720" />
+  <br />
+  <em>A quick walkthrough of the site.
+  <br />(Placeholder — drop a screen recording at <code>assets/demo.gif</code>. Static screenshots below in the meantime.)</em>
+</p>
 
 ---
 
@@ -84,6 +105,17 @@ npm run preview
 
 ---
 
+## 🧭 Usage
+
+Once the dev server is running, everything happens in a single browser tab:
+
+- **Navigate** using the top nav (or the slide-down menu on mobile) to move between Home, About, Menu, and Contact — no page reloads, just instant transitions.
+- **Browse the menu** to see every dish grouped by category, each with a description and price.
+- **Try the action buttons** — "Call Now", "Get Directions", "Open in Google Maps", and "Order Now" all wire up to real device intents (phone dialer, maps app) so they work on a real phone.
+- **Submit the contact form** to see native validation and the confirmation message. To actually receive submissions, connect the form's submit handler in `App.tsx` to your email service or form backend.
+
+---
+
 ## 🧑‍🍳 Project structure
 
 ```
@@ -98,8 +130,32 @@ npm run preview
 │   └── figma/           # ImageWithFallback helper
 ├── styles/globals.css   # Design tokens / theme variables
 ├── public/logo.png      # Shahi Dera logo (also the favicon)
+├── assets/demo.gif      # Walkthrough recording used in this README
 └── docs/media/          # Screenshots used in this README
 ```
+
+---
+
+## 🏗️ Architecture
+
+Shahi Dera is a **client-only single-page application** — there is no server, database, or API to run.
+
+- **One-file page router.** `App.tsx` holds the four pages plus the shared header and footer, and swaps the active page in React state. Navigation updates that state (and scrolls to top) instead of triggering a real route change, which keeps transitions instant and hosting dead-simple.
+- **Data lives in code.** The full menu is a plain `menuCategories` array near the top of `App.tsx` — no CMS, no fetch. The Menu page maps over it at render time.
+- **UI kit.** Presentation is composed from [shadcn/ui](https://ui.shadcn.com/) components in `components/ui/`, which wrap accessible [Radix UI](https://www.radix-ui.com/) primitives. Icons come from [lucide-react](https://lucide.dev/).
+- **Styling.** [Tailwind CSS](https://tailwindcss.com/) utility classes plus design tokens in `styles/globals.css` drive the dark, emerald-accented theme.
+- **Build.** [Vite](https://vitejs.dev/) bundles everything to static HTML/CSS/JS in `dist/`, deployable to any static host (Netlify, Vercel, GitHub Pages, an S3 bucket — your call).
+
+```
+Browser
+  └─ App.tsx (state-driven page switch)
+       ├─ Header / Footer (shared)
+       ├─ Pages: Home · About · Menu · Contact
+       │    └─ menuCategories[] (in-code data)
+       └─ components/ui/* (shadcn/ui → Radix primitives)
+```
+
+---
 
 ## 🛠️ Tech stack
 
@@ -109,14 +165,20 @@ npm run preview
 - **shadcn/ui** + **Radix UI** primitives
 - **lucide-react** for icons
 
+---
+
 ## 🎨 Customising the menu
 
 All the dishes live in the `menuCategories` array near the top of `App.tsx`. Want to add the daily special? Drop a new object into the right category — name, description, price — and it appears on the Menu page automatically. Easy as (chana) daal.
+
+---
 
 ## 📇 Attribution
 
 Photography from [Unsplash](https://unsplash.com) (used under the Unsplash license) and UI components from [shadcn/ui](https://ui.shadcn.com/) (MIT). See `Attributions.md`.
 
+---
+
 ## 📄 License
 
-MIT — see `package.json`. Use it, remix it, feed it to the neighbourhood. 🥘
+Released under the **MIT License** — see the `license` field in `package.json`. Use it, remix it, feed it to the neighbourhood. 🥘
