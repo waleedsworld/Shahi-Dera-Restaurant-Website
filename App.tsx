@@ -10,6 +10,8 @@ import {
   Users,
   Award,
   ChefHat,
+  Search,
+  ArrowUp,
 } from "lucide-react";
 import { Button } from "./components/ui/button";
 import {
@@ -51,6 +53,24 @@ export default function App() {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [currentPage]);
+
+  // Menu search/filter state lives at the App level (not inside the inline MenuPage
+  // component) so a stray re-render of App — e.g. toggling the mobile nav — can't
+  // remount MenuPage and wipe what the visitor has typed. "all" means no category filter.
+  const [menuQuery, setMenuQuery] = useState("");
+  const [menuCategory, setMenuCategory] = useState("all");
+
+  // Floating "back to top" affordance: the pages are long (the full menu especially),
+  // so surface a quick way back up once the visitor has scrolled past the fold.
+  const [showScrollTop, setShowScrollTop] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setShowScrollTop(window.scrollY > 400);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  const scrollToTop = () =>
+    window.scrollTo({ top: 0, behavior: "smooth" });
 
   // Lightweight, no-backend contact form: validate natively, then show a friendly
   // confirmation. Swap this out for a real API call / mail service when the kitchen
@@ -900,7 +920,32 @@ export default function App() {
   );
 
   // Menu Page
-  const MenuPage = () => (
+  const MenuPage = () => {
+    // Live filtering: narrow to the selected category (or all), then keep only the
+    // dishes whose name or description matches the search box. Categories that end up
+    // empty are dropped so the visitor never scrolls past a hollow section header.
+    const query = menuQuery.trim().toLowerCase();
+    const visibleCategories = menuCategories
+      .filter(
+        (category) =>
+          menuCategory === "all" || category.title === menuCategory,
+      )
+      .map((category) => ({
+        ...category,
+        items: category.items.filter(
+          (item) =>
+            item.name.toLowerCase().includes(query) ||
+            item.description.toLowerCase().includes(query),
+        ),
+      }))
+      .filter((category) => category.items.length > 0);
+
+    const totalMatches = visibleCategories.reduce(
+      (sum, category) => sum + category.items.length,
+      0,
+    );
+
+    return (
     <main className="relative z-10 py-20">
       <div className="container mx-auto px-6">
         <div className="text-center mb-16">
@@ -914,8 +959,40 @@ export default function App() {
           </p>
         </div>
 
+        {/* Search + category filters — instant, client-side, no page reload. */}
+        <div className="max-w-4xl mx-auto mb-12 space-y-6">
+          <div className="relative">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-green-400 pointer-events-none" />
+            <Input
+              type="search"
+              value={menuQuery}
+              onChange={(e) => setMenuQuery(e.target.value)}
+              placeholder="Search dishes, e.g. biryani, karahi, prawn…"
+              aria-label="Search the menu"
+              className="pl-12 h-14 text-lg bg-black/40 border-green-500/30 text-white placeholder:text-white/50 focus:border-green-400"
+            />
+          </div>
+          <div className="flex flex-wrap justify-center gap-3">
+            {["all", ...menuCategories.map((c) => c.title)].map(
+              (title) => (
+                <button
+                  key={title}
+                  onClick={() => setMenuCategory(title)}
+                  className={`px-4 py-2 rounded-full text-sm font-medium transition-colors border ${
+                    menuCategory === title
+                      ? "bg-green-600 text-white border-green-600"
+                      : "bg-black/40 text-white/80 border-green-500/30 hover:text-green-400 hover:border-green-400"
+                  }`}
+                >
+                  {title === "all" ? "All Dishes" : title}
+                </button>
+              ),
+            )}
+          </div>
+        </div>
+
         <div className="space-y-12 max-w-6xl mx-auto">
-          {menuCategories.map((category, categoryIndex) => (
+          {visibleCategories.map((category, categoryIndex) => (
             <Card
               key={categoryIndex}
               className="bg-black/60 border-green-500/30 backdrop-blur-sm"
@@ -954,6 +1031,27 @@ export default function App() {
               </CardContent>
             </Card>
           ))}
+
+          {totalMatches === 0 && (
+            <div className="text-center bg-black/60 border border-green-500/30 rounded-2xl p-12">
+              <Search className="w-12 h-12 text-green-400 mx-auto mb-4" />
+              <h3 className="text-2xl text-white mb-2 font-bold">
+                No dishes match your search
+              </h3>
+              <p className="text-white/70 mb-6">
+                Try a different spelling or browse the whole menu.
+              </p>
+              <Button
+                onClick={() => {
+                  setMenuQuery("");
+                  setMenuCategory("all");
+                }}
+                className="bg-green-600 hover:bg-green-700 text-white font-medium border-none"
+              >
+                Clear filters
+              </Button>
+            </div>
+          )}
         </div>
 
         <div className="text-center mt-16">
@@ -986,7 +1084,8 @@ export default function App() {
         </div>
       </div>
     </main>
-  );
+    );
+  };
 
   // Contact Page
   const ContactPage = () => (
@@ -1258,6 +1357,18 @@ export default function App() {
         {renderCurrentPage()}
       </div>
       <Footer />
+
+      {/* Back-to-top button — only mounted once the visitor has scrolled far enough
+          to need it, so it never covers content near the top of the page. */}
+      {showScrollTop && (
+        <button
+          onClick={scrollToTop}
+          aria-label="Scroll back to top"
+          className="fixed bottom-6 right-6 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-green-600 text-white shadow-2xl transition-colors hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-400 focus:ring-offset-2 focus:ring-offset-black"
+        >
+          <ArrowUp className="h-6 w-6" />
+        </button>
+      )}
     </div>
   );
 }
