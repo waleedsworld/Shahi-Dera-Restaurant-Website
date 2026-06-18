@@ -48,8 +48,15 @@ export default function App() {
 
   // Since this is a single-page app that swaps "pages" in state, jump back to the
   // top whenever the visitor navigates — otherwise you land mid-scroll on the new page.
+  // Respect users who've asked the OS to reduce motion instead of forcing a smooth scroll.
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    window.scrollTo({
+      top: 0,
+      behavior: prefersReducedMotion ? "auto" : "smooth",
+    });
   }, [currentPage]);
 
   // Lightweight, no-backend contact form: validate natively, then show a friendly
@@ -370,22 +377,25 @@ export default function App() {
   // Header Component
   const Header = () => (
     <header className="fixed top-0 left-0 right-0 z-50 bg-black/70 backdrop-blur-sm border-b border-green-500/20">
-      <nav className="container mx-auto px-6 py-4">
+      <nav
+        className="container mx-auto px-6 py-4"
+        aria-label="Primary"
+      >
         <div className="flex items-center justify-between">
           {/* Logo */}
           <div className="flex items-center space-x-4">
             <img
               src={logo}
-              alt="Shahi Dera"
+              alt="Shahi Dera logo"
               className="h-16 w-auto object-contain"
             />
             <div>
-              <h1 className="text-2xl text-white font-bold">
+              <span className="block text-2xl text-white font-bold">
                 Shahi Dera
-              </h1>
-              <p className="text-green-400 text-sm">
+              </span>
+              <span className="block text-green-400 text-sm">
                 Authentic Pakistani Cuisine
-              </p>
+              </span>
             </div>
           </div>
 
@@ -395,7 +405,8 @@ export default function App() {
               <button
                 key={item.id}
                 onClick={() => setCurrentPage(item.id as Page)}
-                className={`transition-colors font-medium ${
+                aria-current={currentPage === item.id ? "page" : undefined}
+                className={`rounded transition-colors font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black ${
                   currentPage === item.id
                     ? "text-green-400"
                     : "text-white hover:text-green-400"
@@ -415,15 +426,18 @@ export default function App() {
           {/* Mobile menu button */}
           <button
             onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="md:hidden text-white hover:text-green-400"
+            aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={isMenuOpen}
+            aria-controls="mobile-nav"
+            className="md:hidden rounded text-white hover:text-green-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
           >
-            {isMenuOpen ? <X size={28} /> : <Menu size={28} />}
+            {isMenuOpen ? <X size={28} aria-hidden="true" /> : <Menu size={28} aria-hidden="true" />}
           </button>
         </div>
 
         {/* Mobile Navigation */}
         {isMenuOpen && (
-          <div className="md:hidden mt-6 pb-6 border-t border-green-500/20">
+          <div id="mobile-nav" className="md:hidden mt-6 pb-6 border-t border-green-500/20">
             <div className="flex flex-col space-y-4 pt-6">
               {navigation.map((item) => (
                 <button
@@ -432,7 +446,8 @@ export default function App() {
                     setCurrentPage(item.id as Page);
                     setIsMenuOpen(false);
                   }}
-                  className={`text-left transition-colors text-lg font-medium ${
+                  aria-current={currentPage === item.id ? "page" : undefined}
+                  className={`rounded text-left transition-colors text-lg font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black ${
                     currentPage === item.id
                       ? "text-green-400"
                       : "text-white hover:text-green-400"
@@ -484,22 +499,25 @@ export default function App() {
           </div>
 
           {/* Right: Navigation Links */}
-          <div className="flex flex-col md:flex-row items-center justify-center md:justify-end gap-4">
+          <nav
+            aria-label="Footer"
+            className="flex flex-col md:flex-row items-center justify-center md:justify-end gap-4"
+          >
             <button
               onClick={() => setCurrentPage("about")}
-              className="text-white hover:text-green-400 transition-colors text-lg font-medium"
+              className="rounded text-white hover:text-green-400 transition-colors text-lg font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
             >
               About
             </button>
             <button
               onClick={() => setCurrentPage("menu")}
-              className="text-white hover:text-green-400 transition-colors text-lg font-medium"
+              className="rounded text-white hover:text-green-400 transition-colors text-lg font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
             >
               Menu
             </button>
             <button
               onClick={() => setCurrentPage("contact")}
-              className="text-white hover:text-green-400 transition-colors text-lg font-medium"
+              className="rounded text-white hover:text-green-400 transition-colors text-lg font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
             >
               Contact
             </button>
@@ -509,7 +527,7 @@ export default function App() {
             >
               Order Now
             </Button>
-          </div>
+          </nav>
         </div>
 
         {/* Copyright */}
@@ -657,6 +675,8 @@ export default function App() {
                 <ImageWithFallback
                   src={dish.image}
                   alt={dish.name}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
@@ -757,7 +777,9 @@ export default function App() {
           <div>
             <ImageWithFallback
               src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600&h=400&fit=crop&q=80"
-              alt="Restaurant Interior"
+              alt="Warm, softly lit interior of the Shahi Dera dining room"
+              loading="lazy"
+              decoding="async"
               className="w-full h-80 object-cover rounded-2xl shadow-2xl"
             />
           </div>
@@ -1243,18 +1265,29 @@ export default function App() {
 
   return (
     <div className="min-h-screen relative bg-black">
-      {/* Background Image Overlay */}
-      <div className="fixed inset-0 z-0">
+      {/* Keyboard users can jump straight past the fixed header to the content. */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:rounded-lg focus:bg-green-600 focus:px-4 focus:py-2 focus:text-white focus:outline-none focus:ring-2 focus:ring-green-300"
+      >
+        Skip to main content
+      </a>
+
+      {/* Background Image Overlay — purely decorative, hidden from assistive tech. */}
+      <div className="fixed inset-0 z-0" aria-hidden="true">
         <img
           src={backgroundImage}
-          alt="Authentic Pakistani Dal with Traditional Spices"
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover"
         />
         <div className="absolute inset-0 bg-black/85"></div>
       </div>
 
       <Header />
-      <div className="pt-24">
+      <div id="main-content" className="pt-24">
         {renderCurrentPage()}
       </div>
       <Footer />
