@@ -377,6 +377,10 @@ export default function App() {
             <img
               src={logo}
               alt="Shahi Dera"
+              width={128}
+              height={64}
+              decoding="async"
+              fetchPriority="high"
               className="h-16 w-auto object-contain"
             />
             <div>
@@ -467,6 +471,10 @@ export default function App() {
             <img
               src={logo}
               alt="Shahi Dera"
+              width={128}
+              height={64}
+              loading="lazy"
+              decoding="async"
               className="h-16 w-auto object-contain"
             />
           </div>
@@ -1248,6 +1256,8 @@ export default function App() {
         <img
           src={backgroundImage}
           alt="Authentic Pakistani Dal with Traditional Spices"
+          decoding="async"
+          fetchPriority="high"
           className="w-full h-full object-cover"
         />
         <div className="absolute inset-0 bg-black/85"></div>
