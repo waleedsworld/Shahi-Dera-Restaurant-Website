@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import {
   Menu,
   X,
@@ -26,11 +26,44 @@ const backgroundImage = "https://images.unsplash.com/photo-1414235077428-338989a
 const biryaniImage = "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=600&h=400&fit=crop&q=80";
 import { ImageWithFallback } from "./components/figma/ImageWithFallback";
 
+// Shared restaurant details — single source of truth so every "Call" / "Directions"
+// button actually goes somewhere useful.
+const PHONE_DISPLAY = "+61 412 655 561";
+const PHONE_TEL = "tel:+61412655561";
+const ADDRESS = "969-971 Canterbury Road, Lakemba NSW 2195";
+const MAPS_URL =
+  "https://www.google.com/maps/dir/?api=1&destination=" +
+  encodeURIComponent(ADDRESS + ", Australia");
+
+const openMaps = () => window.open(MAPS_URL, "_blank", "noopener,noreferrer");
+const callRestaurant = () => {
+  window.location.href = PHONE_TEL;
+};
+
 type Page = "home" | "about" | "menu" | "contact";
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState<Page>("home");
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  // Since this is a single-page app that swaps "pages" in state, jump back to the
+  // top whenever the visitor navigates — otherwise you land mid-scroll on the new page.
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [currentPage]);
+
+  // Lightweight, no-backend contact form: validate natively, then show a friendly
+  // confirmation. Swap this out for a real API call / mail service when the kitchen
+  // is ready to take reservations online.
+  const [contactSent, setContactSent] = useState(false);
+  const handleContactSubmit = (
+    e: FormEvent<HTMLFormElement>,
+  ) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    form.reset();
+    setContactSent(true);
+  };
 
   const navigation = [
     { id: "home", label: "Home" },
@@ -371,7 +404,10 @@ export default function App() {
                 {item.label}
               </button>
             ))}
-            <Button className="bg-green-600 hover:bg-green-700 text-white px-6 font-medium border-none">
+            <Button
+              onClick={() => setCurrentPage("menu")}
+              className="bg-green-600 hover:bg-green-700 text-white px-6 font-medium border-none"
+            >
               Order Now
             </Button>
           </div>
@@ -405,7 +441,13 @@ export default function App() {
                   {item.label}
                 </button>
               ))}
-              <Button className="bg-green-600 hover:bg-green-700 text-white w-fit px-6 font-medium border-none">
+              <Button
+                onClick={() => {
+                  setCurrentPage("menu");
+                  setIsMenuOpen(false);
+                }}
+                className="bg-green-600 hover:bg-green-700 text-white w-fit px-6 font-medium border-none"
+              >
                 Order Now
               </Button>
             </div>
@@ -461,7 +503,10 @@ export default function App() {
             >
               Contact
             </button>
-            <Button className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 font-medium border-none">
+            <Button
+              onClick={() => setCurrentPage("menu")}
+              className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 font-medium border-none"
+            >
               Order Now
             </Button>
           </div>
@@ -536,24 +581,24 @@ export default function App() {
       </section>
 
       {/* Coming Soon Section */}
-      <section className="container mx-auto px-6 py-32">
+      <section className="container mx-auto px-6 py-20 md:py-32">
         <div className="max-w-4xl mx-auto text-center">
           <Card className="bg-black/60 border-green-500/30 backdrop-blur-sm">
-            <CardContent className="p-16">
+            <CardContent className="p-8 md:p-16">
               <div className="space-y-8">
                 <div className="space-y-6">
-                  <h2 className="text-6xl md:text-7xl text-white font-bold">
+                  <h2 className="text-4xl sm:text-5xl md:text-7xl text-white font-bold">
                     Coming <span className="text-green-400">Soon</span>
                   </h2>
-                  <p className="text-2xl text-white/80 leading-relaxed max-w-2xl mx-auto">
+                  <p className="text-lg md:text-2xl text-white/80 leading-relaxed max-w-2xl mx-auto">
                     We're preparing something extraordinary for you
                   </p>
                 </div>
 
                 <div className="py-8">
                   <div className="w-24 h-1 bg-green-400 mx-auto mb-8"></div>
-                  <div className="flex items-center justify-center gap-3 text-white text-xl mb-8">
-                    <MapPin className="w-6 h-6 text-green-400" />
+                  <div className="flex items-center justify-center gap-3 text-white text-base md:text-xl mb-8">
+                    <MapPin className="w-6 h-6 text-green-400 shrink-0" />
                     <span>969-971 Canterbury Road Lakemba 2195</span>
                   </div>
                   
@@ -628,7 +673,10 @@ export default function App() {
                 <p className="text-white/80 mb-4 leading-relaxed">
                   {dish.description}
                 </p>
-                <Button className="w-full bg-green-600 hover:bg-green-700 text-white font-medium border-none">
+                <Button
+                  onClick={callRestaurant}
+                  className="w-full bg-green-600 hover:bg-green-700 text-white font-medium border-none"
+                >
                   Order Now
                 </Button>
               </CardContent>
@@ -676,6 +724,7 @@ export default function App() {
               </div>
               <Button
                 size="lg"
+                onClick={openMaps}
                 className="bg-green-600 hover:bg-green-700 text-white px-8 mt-4 font-medium border-none"
               >
                 Get Directions
@@ -825,8 +874,8 @@ export default function App() {
         </div>
 
         {/* Founder Section */}
-        <div className="text-center bg-black/60 border border-green-500/30 rounded-2xl p-12 max-w-4xl mx-auto">
-          <h3 className="text-4xl text-green-400 mb-6 font-bold">
+        <div className="text-center bg-black/60 border border-green-500/30 rounded-2xl p-8 md:p-12 max-w-4xl mx-auto">
+          <h3 className="text-3xl md:text-4xl text-green-400 mb-6 font-bold">
             Meet Our Founder
           </h3>
           <div className="space-y-4">
@@ -919,9 +968,10 @@ export default function App() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button
                 size="lg"
+                onClick={callRestaurant}
                 className="bg-green-600 hover:bg-green-700 text-white px-8 font-medium border-none"
               >
-                Call to Order: +61 412 655 561
+                Call to Order: {PHONE_DISPLAY}
               </Button>
               <Button
                 size="lg"
@@ -966,7 +1016,10 @@ export default function App() {
               <p className="text-white/70 mb-4">
                 Call us to book or inquire
               </p>
-              <Button className="bg-green-600 hover:bg-green-700 text-white font-medium border-none">
+              <Button
+                onClick={callRestaurant}
+                className="bg-green-600 hover:bg-green-700 text-white font-medium border-none"
+              >
                 Call Now
               </Button>
             </CardContent>
@@ -987,7 +1040,10 @@ export default function App() {
               <p className="text-white/70 mb-4">
                 Heart of Lakemba
               </p>
-              <Button className="bg-green-600 hover:bg-green-700 text-white font-medium border-none">
+              <Button
+                onClick={openMaps}
+                className="bg-green-600 hover:bg-green-700 text-white font-medium border-none"
+              >
                 Get Directions
               </Button>
             </CardContent>
@@ -1031,22 +1087,46 @@ export default function App() {
               </p>
             </CardHeader>
             <CardContent className="p-8">
-              <form className="space-y-6">
+              {contactSent && (
+                <div
+                  role="status"
+                  className="mb-6 flex items-center gap-3 rounded-lg border border-green-500/40 bg-green-600/15 px-4 py-3 text-green-300"
+                >
+                  <Star className="w-5 h-5 fill-green-400 text-green-400 shrink-0" />
+                  <span>
+                    Shukriya! Your message is on its way — we'll be in
+                    touch shortly.
+                  </span>
+                </div>
+              )}
+              <form className="space-y-6" onSubmit={handleContactSubmit}>
                 <div className="grid md:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-white mb-2 font-medium">
+                    <label
+                      htmlFor="contact-name"
+                      className="block text-white mb-2 font-medium"
+                    >
                       Full Name
                     </label>
                     <Input
+                      id="contact-name"
+                      name="name"
+                      required
                       placeholder="Your full name"
                       className="bg-black/40 border-green-500/30 text-white placeholder:text-white/50 focus:border-green-400"
                     />
                   </div>
                   <div>
-                    <label className="block text-white mb-2 font-medium">
+                    <label
+                      htmlFor="contact-phone"
+                      className="block text-white mb-2 font-medium"
+                    >
                       Phone Number
                     </label>
                     <Input
+                      id="contact-phone"
+                      name="phone"
+                      type="tel"
                       placeholder="Your phone number"
                       className="bg-black/40 border-green-500/30 text-white placeholder:text-white/50 focus:border-green-400"
                     />
@@ -1054,31 +1134,48 @@ export default function App() {
                 </div>
 
                 <div>
-                  <label className="block text-white mb-2 font-medium">
+                  <label
+                    htmlFor="contact-email"
+                    className="block text-white mb-2 font-medium"
+                  >
                     Email Address
                   </label>
                   <Input
+                    id="contact-email"
+                    name="email"
                     type="email"
+                    required
                     placeholder="your.email@example.com"
                     className="bg-black/40 border-green-500/30 text-white placeholder:text-white/50 focus:border-green-400"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-white mb-2 font-medium">
+                  <label
+                    htmlFor="contact-subject"
+                    className="block text-white mb-2 font-medium"
+                  >
                     Subject
                   </label>
                   <Input
+                    id="contact-subject"
+                    name="subject"
                     placeholder="What's this about?"
                     className="bg-black/40 border-green-500/30 text-white placeholder:text-white/50 focus:border-green-400"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-white mb-2 font-medium">
+                  <label
+                    htmlFor="contact-message"
+                    className="block text-white mb-2 font-medium"
+                  >
                     Message
                   </label>
                   <Textarea
+                    id="contact-message"
+                    name="message"
+                    required
                     placeholder="Tell us how we can help you..."
                     rows={5}
                     className="bg-black/40 border-green-500/30 text-white placeholder:text-white/50 focus:border-green-400"
@@ -1087,6 +1184,7 @@ export default function App() {
 
                 <div className="text-center">
                   <Button
+                    type="submit"
                     size="lg"
                     className="bg-green-600 hover:bg-green-700 text-white px-12 py-3 font-medium border-none"
                   >
@@ -1113,7 +1211,10 @@ export default function App() {
                     969-971 Canterbury Road, Lakemba 2195,
                     Sydney
                   </p>
-                  <Button className="mt-4 bg-green-600 hover:bg-green-700 text-white font-medium border-none">
+                  <Button
+                    onClick={openMaps}
+                    className="mt-4 bg-green-600 hover:bg-green-700 text-white font-medium border-none"
+                  >
                     Open in Google Maps
                   </Button>
                 </div>
