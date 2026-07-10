@@ -21,6 +21,15 @@
     "noFallthroughCasesInSwitch": true
   },
   "include": ["src", "**/*.tsx", "**/*.ts"],
-  "exclude": ["vite.config.ts", "node_modules"],
+  "exclude": [
+    "vite.config.ts",
+    "vitest.config.ts",
+    "src/test",
+    "node_modules",
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "**/*.spec.ts",
+    "**/*.spec.tsx"
+  ],
   "references": [{ "path": "./tsconfig.node.json" }]
 } 
