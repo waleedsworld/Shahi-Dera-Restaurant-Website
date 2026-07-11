@@ -3,20 +3,74 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/logo.png" />
+    <link rel="apple-touch-icon" href="/logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#16a34a" />
+    <meta name="color-scheme" content="dark light" />
+
+    <!-- Primary SEO -->
+    <title>Shahi Dera Restaurant — Authentic Pakistani Cuisine</title>
     <meta
       name="description"
       content="Shahi Dera — authentic Pakistani cuisine in Lakemba, Sydney. Explore our menu of biryani, karahi, nihari, seafood and Pakistani-Chinese favourites, then book a table or call to order."
     />
+    <meta
+      name="keywords"
+      content="Pakistani restaurant, Lakemba, Sydney, biryani, karahi, nihari, halal food, Pakistani-Chinese, Shahi Dera"
+    />
+    <meta name="author" content="Shahi Dera" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://shahidera.com.au/" />
+
+    <!-- Open Graph -->
+    <meta property="og:site_name" content="Shahi Dera" />
     <meta property="og:title" content="Shahi Dera — Authentic Pakistani Cuisine" />
     <meta
       property="og:description"
       content="A taste of Pakistan in the heart of Lakemba, Sydney. Biryani, karahi, nihari and more."
     />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://shahidera.com.au/" />
+    <meta property="og:locale" content="en_AU" />
     <meta property="og:image" content="/logo.png" />
-    <title>Shahi Dera Restaurant — Authentic Pakistani Cuisine</title>
+    <meta property="og:image:alt" content="Shahi Dera logo" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Shahi Dera — Authentic Pakistani Cuisine" />
+    <meta
+      name="twitter:description"
+      content="A taste of Pakistan in the heart of Lakemba, Sydney. Biryani, karahi, nihari and more."
+    />
+    <meta name="twitter:image" content="/logo.png" />
+
+    <!-- Performance: warm up the image CDN used across the menu -->
+    <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
+    <link rel="dns-prefetch" href="https://images.unsplash.com" />
+    <link rel="preload" as="image" href="/logo.png" />
+
+    <!-- Structured data: helps Google surface the restaurant in local search -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Restaurant",
+        "name": "Shahi Dera",
+        "description": "Authentic Pakistani cuisine in Lakemba, Sydney — biryani, karahi, nihari, seafood and Pakistani-Chinese favourites.",
+        "image": "https://shahidera.com.au/logo.png",
+        "url": "https://shahidera.com.au/",
+        "servesCuisine": ["Pakistani", "Halal", "Pakistani-Chinese"],
+        "telephone": "+61 412 655 561",
+        "priceRange": "$$",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "969-971 Canterbury Road",
+          "addressLocality": "Lakemba",
+          "addressRegion": "NSW",
+          "postalCode": "2195",
+          "addressCountry": "AU"
+        }
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
