@@ -25,6 +25,8 @@ const logo = "/logo.png";
 const backgroundImage = "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1200&h=800&fit=crop&q=80";
 const biryaniImage = "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=600&h=400&fit=crop&q=80";
 import { ImageWithFallback } from "./components/figma/ImageWithFallback";
+import { useExperiment } from "./src/lib/ab-testing";
+import { HERO_CTA_EXPERIMENT, HERO_CTA_LABELS } from "./src/lib/experiments";
 // Shared restaurant details — single source of truth so every "Call" / "Directions"
 // button actually goes somewhere useful. See src/lib/restaurant.ts.
 import {
@@ -38,6 +40,11 @@ type Page = "home" | "about" | "menu" | "contact";
 export default function App() {
   const [currentPage, setCurrentPage] = useState<Page>("home");
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  // A/B test: which primary-CTA copy in the hero drives the most menu views.
+  // The harness deterministically buckets each visitor and fires an exposure
+  // event on mount; we log a conversion when the button is actually clicked.
+  const heroCta = useExperiment(HERO_CTA_EXPERIMENT);
 
   // Since this is a single-page app that swaps "pages" in state, jump back to the
   // top whenever the visitor navigates — otherwise you land mid-scroll on the new page.
@@ -564,10 +571,13 @@ export default function App() {
           <div className="flex flex-col sm:flex-row gap-6 pt-4">
             <Button
               size="lg"
-              onClick={() => setCurrentPage("menu")}
+              onClick={() => {
+                heroCta.convert("hero_cta_click", { target: "menu" });
+                setCurrentPage("menu");
+              }}
               className="bg-green-600 hover:bg-green-700 text-white px-10 py-4 text-xl font-medium border-none"
             >
-              View Menu
+              {HERO_CTA_LABELS[heroCta.variant]}
             </Button>
             <Button
               size="lg"

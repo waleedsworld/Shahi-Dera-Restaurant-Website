@@ -109,6 +109,15 @@ npm run preview
 - **shadcn/ui** + **Radix UI** primitives
 - **lucide-react** for icons
 
+## 🧪 A/B testing
+
+The site ships with a tiny, dependency-free experimentation harness in `src/lib/`:
+
+- **`ab-testing.ts`** — deterministic per-visitor bucketing (an FNV-1a hash of `experimentId + visitorId`, so a visitor always sees the same variant), a `useExperiment` React hook, and exposure/conversion tracking that forwards to `gtag` / GTM `dataLayer` if present and re-emits a `sd:ab` DOM `CustomEvent` for anything else.
+- **`experiments.ts`** — the catalogue of live experiments. The first live test tries three hero call-to-action labels (`hero_primary_cta_copy`).
+
+Adding a test is a new entry in `experiments.ts` plus a `useExperiment(MY_EXPERIMENT)` call at the touch-point. QA can pin a variant from the console with `forceVariant("hero_primary_cta_copy", "order_now")`. No backend required — wire `registerSink(...)` to ship events wherever you like.
+
 ## 🎨 Customising the menu
 
 All the dishes live in the `menuCategories` array near the top of `App.tsx`. Want to add the daily special? Drop a new object into the right category — name, description, price — and it appears on the Menu page automatically. Easy as (chana) daal.
