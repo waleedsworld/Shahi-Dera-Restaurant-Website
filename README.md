@@ -29,7 +29,15 @@ Built with React + Vite + Tailwind and a sprinkle of [shadcn/ui](https://ui.shad
 
 ## 🌶️ Live demo
 
-**Deploying soon** — screenshots below so you can feast with your eyes in the meantime.
+**Deploying soon** — here's a quick scroll through the running site in the meantime:
+
+<p align="center">
+  <img src="assets/demo.gif" alt="Animated walkthrough of the Shahi Dera home page" width="640" />
+</p>
+
+<p align="center">
+  <img src="assets/home-hero.png" alt="Shahi Dera home page hero" width="800" />
+</p>
 
 ---
 
